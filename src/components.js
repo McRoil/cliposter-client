@@ -7,7 +7,7 @@ export function Logo({ size = 32 }) {
   const { strings } = useLang();
   return (
     <div style={{ textAlign: 'center', marginBottom: 4 }}>
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'baseline' }}>
+      <div dir="ltr" style={{ display: 'flex', justifyContent: 'center', alignItems: 'baseline' }}>
         <span style={{ fontSize: size, fontWeight: 800, color: C.text, letterSpacing: -1 }}>Clip</span>
         <span style={{ fontSize: size, fontWeight: 800, color: C.accent, letterSpacing: -1 }}>oster</span>
       </div>
@@ -19,7 +19,7 @@ export function Logo({ size = 32 }) {
 }
 
 export function LangToggle() {
-  const { toggle, strings } = useLang();
+  const { toggle } = useLang();
   return (
     <button
       onClick={toggle}
@@ -29,9 +29,10 @@ export function LangToggle() {
         borderRadius: 10, padding: '6px 12px',
         color: C.textSub, fontSize: 12, fontWeight: 600,
         cursor: 'pointer', zIndex: 1000, letterSpacing: 0.3,
+        direction: 'ltr',
       }}
     >
-      {strings.language_toggle}
+      Language | שפה
     </button>
   );
 }

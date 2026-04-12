@@ -154,7 +154,7 @@ export const TRANSLATIONS = {
     impostor_caught: '!המתחזה נתפס',
     impostor_escaped: '!המתחזה ברח',
     correctly_identified: 'הקבוצה זיהתה נכון את {name}',
-    tie_escaped: 'הייתה תיקו — {name} נמלט',
+    tie_escaped: 'יש תיקו — {name} נמלט',
     wrong_vote: 'הצביעו על {voted} — {impostor} היה המתחזה',
     the_impostor: 'המתחזה',
     you_were_impostor: '!אתה היית המתחזה',
