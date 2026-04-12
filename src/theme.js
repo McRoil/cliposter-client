@@ -1,79 +1,44 @@
-// src/clips.js
-// ============================================================
-//  CLIPOSTER — Clip Library (Online Version)
-//  Same as the phone app — only edit this file to add clips!
-//
-//  HOW TO ADD A CLIP:
-//  1. Upload your .mp4 to Google Drive
-//  2. Right-click → Share → "Anyone with the link" → Copy link
-//  3. Paste the link as the "url" below
-// ============================================================
-
-export const THEMES = [
-  {
-    id: 'tiktok',
-    name: 'TikTok Clips',
-    emoji: '🎵',
-    color: '#FF2D55',
-    pairs: [
-      {
-        real: { url: 'https://drive.google.com/file/d/REPLACE_ME/view', label: 'Person doing a dance' },
-        fake: { url: 'https://drive.google.com/file/d/REPLACE_ME/view', label: 'Person doing a different dance' },
-      },
-    ],
-  },
-  {
-    id: 'memes',
-    name: 'Memes',
-    emoji: '😂',
-    color: '#FF9500',
-    pairs: [
-      {
-        real: { url: 'https://drive.google.com/file/d/REPLACE_ME/view', label: 'Funny cat meme' },
-        fake: { url: 'https://drive.google.com/file/d/REPLACE_ME/view', label: 'Funny dog meme' },
-      },
-    ],
-  },
-  {
-    id: 'animals',
-    name: 'Animals',
-    emoji: '🐾',
-    color: '#34C759',
-    pairs: [
-      {
-        real: { url: 'https://drive.google.com/file/d/REPLACE_ME/view', label: 'Dog playing fetch' },
-        fake: { url: 'https://drive.google.com/file/d/REPLACE_ME/view', label: 'Cat chasing toy' },
-      },
-    ],
-  },
-  {
-    id: 'sports',
-    name: 'Sports',
-    emoji: '⚽',
-    color: '#007AFF',
-    pairs: [
-      {
-        real: { url: 'https://drive.google.com/file/d/REPLACE_ME/view', label: 'Football goal' },
-        fake: { url: 'https://drive.google.com/file/d/REPLACE_ME/view', label: 'Basketball dunk' },
-      },
-    ],
-  },
-];
-
-export const MIX_THEME = {
-  id: 'mix', name: 'Mix', emoji: '🎲', color: '#7F77DD',
+// src/theme.js
+export const C = {
+  bg:         '#0D0D14',
+  card:       '#16161F',
+  cardAlt:    '#1C1C28',
+  border:     '#2A2A3D',
+  accent:     '#7F77DD',
+  accentDark: '#534AB7',
+  text:       '#F0EFF8',
+  textSub:    '#9896B0',
+  textHint:   '#5E5C78',
+  red:        '#D85A30',
+  redBg:      '#2A1510',
+  green:      '#1D9E75',
+  greenBg:    '#0D2420',
 };
 
-export function getAllPairs() {
-  return THEMES.flatMap(t => t.pairs);
+export const AVATAR_COLORS = [
+  { name: 'Purple',  hex: '#7F77DD' },
+  { name: 'Teal',    hex: '#1D9E75' },
+  { name: 'Orange',  hex: '#D85A30' },
+  { name: 'Blue',    hex: '#378ADD' },
+  { name: 'Pink',    hex: '#D4537E' },
+  { name: 'Yellow',  hex: '#BA7517' },
+  { name: 'Red',     hex: '#E24B4A' },
+  { name: 'Green',   hex: '#639922' },
+];
+
+export const AVATAR_EMOJIS = [
+  '😀','😎','🤩','🥸','🤠','👻','🐶','🐱','🦊','🐸',
+  '🐧','🦁','🐯','🐻','🐼','🦄','🐙','👾','🤖','🎃',
+];
+
+export function initials(name) {
+  return name.trim().split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
 }
 
-export function getPairsForTheme(themeId) {
-  if (themeId === 'mix') return getAllPairs();
-  const theme = THEMES.find(t => t.id === themeId);
-  return theme ? theme.pairs : getAllPairs();
-}
-
-export function randomFrom(arr) {
-  return arr[Math.floor(Math.random() * arr.length)];
+// Convert Google Drive share link → direct streamable URL
+export function driveUrl(shareLink) {
+  if (!shareLink) return '';
+  const match = shareLink.match(/\/d\/([a-zA-Z0-9_-]+)/);
+  if (!match) return shareLink;
+  return `https://drive.google.com/uc?export=download&id=${match[1]}`;
 }

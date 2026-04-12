@@ -1,11 +1,13 @@
 // src/screens/VotingScreen.js
 import React, { useState } from 'react';
 import { C } from '../theme';
-import { Logo, Btn, Card, SectionLabel, Avatar } from '../components';
+import { Logo, LangToggle, Card, SectionLabel, Avatar } from '../components';
 import { useSocket } from '../SocketContext';
+import { useLang } from '../LangContext';
 
 export default function VotingScreen({ room, myId }) {
   const { socket } = useSocket();
+  const { strings } = useLang();
   const [voted, setVoted] = useState(null);
   const hasVoted = room.players.find(p => p.id === myId)?.hasVoted;
   const totalVotes = room.totalVotes;
@@ -19,14 +21,14 @@ export default function VotingScreen({ room, myId }) {
 
   return (
     <div style={styles.page}>
+      <LangToggle />
       <div style={styles.container}>
         <Logo />
-        <p style={styles.tagline}>Who do you think is the impostor?</p>
+        <p style={styles.tagline}>{strings.voting_tagline}</p>
 
-        {/* Vote progress */}
         <div style={styles.progressBar}>
           <div style={{ color: C.textSub, fontSize: 13, marginBottom: 8 }}>
-            {totalVotes}/{total} votes cast
+            {strings.votes_cast.replace('{voted}', totalVotes).replace('{total}', total)}
           </div>
           <div style={styles.track}>
             <div style={{ ...styles.fill, width: `${(totalVotes / total) * 100}%` }} />
@@ -34,7 +36,7 @@ export default function VotingScreen({ room, myId }) {
         </div>
 
         <Card>
-          <SectionLabel>Vote for the impostor</SectionLabel>
+          <SectionLabel>{strings.vote_for_impostor}</SectionLabel>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {room.players.map(p => {
               const isMe = p.id === myId;
@@ -46,9 +48,10 @@ export default function VotingScreen({ room, myId }) {
                   disabled={hasVoted || isMe}
                   style={{
                     display: 'flex', alignItems: 'center', gap: 12,
-                    padding: '12px 14px', borderRadius: 14, cursor: isMe || hasVoted ? 'default' : 'pointer',
+                    padding: '12px 14px', borderRadius: 14,
+                    cursor: isMe || hasVoted ? 'default' : 'pointer',
                     background: isVoted ? C.red + '18' : C.cardAlt,
-                    border: `1.5px solid ${isVoted ? C.red : isMe ? C.border : C.border}`,
+                    border: `1.5px solid ${isVoted ? C.red : C.border}`,
                     transition: 'all 0.15s', opacity: isMe ? 0.4 : 1,
                     width: '100%', textAlign: 'left',
                   }}
@@ -56,10 +59,10 @@ export default function VotingScreen({ room, myId }) {
                   <Avatar emoji={p.emoji} color={p.color} size={40} />
                   <div style={{ flex: 1 }}>
                     <p style={{ color: C.text, fontSize: 15, fontWeight: 600 }}>{p.name}</p>
-                    {isMe && <p style={{ color: C.textHint, fontSize: 12 }}>That's you</p>}
+                    {isMe && <p style={{ color: C.textHint, fontSize: 12 }}>{strings.thats_you}</p>}
                   </div>
-                  {p.hasVoted && <span style={{ color: C.green, fontSize: 13 }}>voted ✓</span>}
-                  {isVoted && !p.hasVoted && <span style={{ color: C.red, fontSize: 13 }}>your vote</span>}
+                  {p.hasVoted && <span style={{ color: C.green, fontSize: 13 }}>{strings.voted_check}</span>}
+                  {isVoted && !p.hasVoted && <span style={{ color: C.red, fontSize: 13 }}>{strings.your_vote}</span>}
                 </button>
               );
             })}
@@ -67,14 +70,12 @@ export default function VotingScreen({ room, myId }) {
         </Card>
 
         {!hasVoted && !voted && (
-          <p style={{ color: C.textHint, fontSize: 13, textAlign: 'center' }}>
-            Tap a player to vote for them as the impostor
-          </p>
+          <p style={{ color: C.textHint, fontSize: 13, textAlign: 'center' }}>{strings.tap_to_vote}</p>
         )}
         {hasVoted && (
           <div style={styles.waitBox}>
             <p style={{ color: C.textSub, fontSize: 14 }}>
-              ⏳ Waiting for everyone to vote… ({totalVotes}/{total})
+              ⏳ {strings.waiting_for_votes.replace('{voted}', totalVotes).replace('{total}', total)}
             </p>
           </div>
         )}
