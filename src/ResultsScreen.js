@@ -1,0 +1,94 @@
+// src/screens/PlayingScreen.js
+import React, { useState } from 'react';
+import { C } from '../theme';
+import { Logo, LangToggle, Btn, Card, Avatar } from '../components';
+import { useSocket } from '../SocketContext';
+import { useLang } from '../LangContext';
+import { driveUrl } from '../theme';
+
+export default function PlayingScreen({ room, myId, myClip }) {
+  const { socket } = useSocket();
+  const { strings } = useLang();
+  const [watched, setWatched] = useState(false);
+  const me = room.players.find(p => p.id === myId);
+  const videoUrl = myClip ? driveUrl(myClip.url) : null;
+  const waitingCount = room.players.filter(p => !p.isReady).length;
+
+  function handleReady() {
+    socket.emit('player_ready');
+    setWatched(true);
+  }
+
+  return (
+    <div style={styles.page}>
+      <LangToggle />
+      <div style={styles.container}>
+        <Logo />
+        <p style={styles.tagline}>{strings.watch_your_clip}</p>
+
+        <Card style={{ textAlign: 'center' }}>
+          {me && (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, marginBottom: 16 }}>
+              <Avatar emoji={me.emoji} color={me.color} size={40} />
+              <span style={{ color: C.text, fontSize: 16, fontWeight: 600 }}>{me.name}</span>
+            </div>
+          )}
+
+          {videoUrl ? (
+            <div style={styles.videoWrap}>
+              <video src={videoUrl} controls autoPlay style={styles.video} />
+            </div>
+          ) : (
+            <div style={styles.videoPlaceholder}>
+              <span style={{ fontSize: 48 }}>🎬</span>
+              <p style={{ color: C.textSub, marginTop: 8, fontSize: 14 }}>
+                {myClip?.label || strings.loading_clip}
+              </p>
+            </div>
+          )}
+
+          <p style={{ color: C.textHint, fontSize: 12, margin: '12px 0' }}>
+            {strings.remember_hint}
+          </p>
+
+          {!watched ? (
+            <Btn label={strings.watched_button} onClick={handleReady} />
+          ) : (
+            <div style={styles.waitingBox}>
+              <div style={{ fontSize: 24, marginBottom: 6 }}>⏳</div>
+              <p style={{ color: C.textSub, fontSize: 14 }}>
+                {strings.waiting_for_others.replace('{n}', waitingCount)}
+              </p>
+              <div style={styles.readyList}>
+                {room.players.map(p => (
+                  <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <Avatar emoji={p.emoji} color={p.color} size={24} />
+                    <span style={{ color: p.isReady ? C.green : C.textHint, fontSize: 13 }}>
+                      {p.name} {p.isReady ? '✓' : '…'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+const styles = {
+  page: { minHeight: '100vh', display: 'flex', justifyContent: 'center', padding: 20 },
+  container: { width: '100%', maxWidth: 480, paddingTop: 40 },
+  tagline: { color: C.textSub, fontSize: 14, textAlign: 'center', marginBottom: 24, marginTop: 6 },
+  videoWrap: { width: '100%', borderRadius: 14, overflow: 'hidden', background: '#000', marginBottom: 12 },
+  video: { width: '100%', display: 'block', maxHeight: 280 },
+  videoPlaceholder: {
+    width: '100%', aspectRatio: '16/9', background: C.cardAlt,
+    borderRadius: 14, display: 'flex', flexDirection: 'column',
+    alignItems: 'center', justifyContent: 'center', marginBottom: 12,
+    border: `0.5px solid ${C.border}`,
+  },
+  waitingBox: { background: C.cardAlt, borderRadius: 14, padding: 16, border: `0.5px solid ${C.border}`, textAlign: 'center' },
+  readyList: { display: 'inline-flex', flexDirection: 'column', gap: 6, marginTop: 12, alignItems: 'flex-start' },
+};
